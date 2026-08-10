@@ -1,0 +1,6 @@
+{
+  "events": [
+    {"user": "kelvin@company.com", "country": "US", "event": "USER_LOGIN"},
+    {"user": "kelvin@company.com", "country": "DE", "event": "USER_LOGIN"}
+  ]
+}

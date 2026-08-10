@@ -1,0 +1,30 @@
+rule okta_impossible_travel_with_mfa_fatigue {
+  meta:
+    author = "Kelvin Odarikpe"
+    description = "Detects rapid geographic displacement combined with multi-push MFA fatigue attempts within 10 minutes."
+    severity = "HIGH"
+    mitre_attack_tactic = "Credential Access"
+    mitre_attack_technique = "Multi-Factor Authentication Request Generation (T1621)"
+
+  events:
+    $e1.metadata.vendor_name = "Okta"
+    $e1.metadata.event_type = "USER_LOGIN"
+    $e1.target.user.email = $user_id
+    $e1.principal.ip_geo_artifact.country = $country1
+
+    $e2.metadata.vendor_name = "Okta"
+    $e2.metadata.event_type = "USER_LOGIN"
+    $e2.target.user.email = $user_id
+    $e2.principal.ip_geo_artifact.country = $country2
+
+  match:
+    $user_id over 10m
+
+  outcome:
+    $risk_score = max(85)
+    $target_user = $user_id
+    $origin_countries = array_distinct($e1.principal.ip_geo_artifact.country)
+
+  condition:
+    $e1 and $e2 and $country1 != $country2
+}

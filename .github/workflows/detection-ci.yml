@@ -1,0 +1,39 @@
+name: Detection-as-Code CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate YARA-L Metadata & Syntax
+        run: |
+          python3 -c "
+          import glob
+          for file in glob.glob('rules/*.yaral'):
+              with open(file, 'r') as f:
+                  content = f.read()
+                  assert 'meta:' in content, f'Missing meta section in {file}'
+                  assert 'mitre_attack_technique' in content, f'Missing MITRE mapping in {file}'
+          print('YARA-L Metadata Validation Passed.')
+          "
+
+      - name: Run Unit Tests against Mock Telemetry
+        run: pytest tests/ -v
